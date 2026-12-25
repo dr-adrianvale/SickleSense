@@ -95,8 +95,11 @@ export function drawCell(canvas, polymerFraction) {
   context.rotate(-0.7);
 
   context.beginPath();
-  context.arc(0, 0, r, tip, -tip);
-  if (tip > 0.001) {
+  if (tip < 0.001) {
+    // No bite taken: the cell is a full disc.
+    context.arc(0, 0, r, 0, 2 * Math.PI);
+  } else {
+    context.arc(0, 0, r, tip, -tip);
     const angleTo = (sign) => Math.atan2(sign * r * Math.sin(tip), r * Math.cos(tip) - biteCentre);
     context.arc(biteCentre, 0, biteRadius, angleTo(-1), angleTo(1), true);
   }
