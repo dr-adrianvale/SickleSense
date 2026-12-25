@@ -1,0 +1,16 @@
+{
+  "age": 24,
+  "severe_genotype": 1,
+  "crises_12m": 4,
+  "hbf_pct": 6,
+  "hemoglobin": 8.4,
+  "wbc": 12.5,
+  "hydroxyurea": 0,
+  "pain": 4,
+  "sleep_hours": 5,
+  "fluids_l": 1.0,
+  "temperature_c": 37.1,
+  "chest_pain": false,
+  "trouble_breathing": false,
+  "stroke_signs": false
+}
