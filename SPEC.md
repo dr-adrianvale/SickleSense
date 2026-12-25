@@ -1,29 +1,39 @@
-# SickleSense spec (v0.1 draft)
+# SickleSense spec (v0.2 draft)
 
-**Problem.** Pain crises (vaso-occlusive crises) are a leading reason people with sickle cell disease need hospital care, and they often feel unpredictable.
+**Problem.** Living with sickle cell means unpredictable pain, confusing test results and, too often, stigma.
 
-**Goal.** Estimate the chance of a crisis in the next 7 days for a person *already diagnosed*, and show what drives the estimate.
+**Goal.** One private, free-to-host web app to talk, predict, prevent and understand.
 
-**Not in scope.** Diagnosing sickle cell disease, predicting inheritance, or recommending treatment.
-
-## Design
-
-| Part | Choice | Why |
+| Tool | What it does | How |
 | --- | --- | --- |
-| Input | 10 values: history, labs, daily check-in | Small enough to collect |
-| Model | Logistic regression | Every estimate can be explained |
-| Safety | Red-flag rules run before the model | A low score must never mask an emergency |
-| Output | Risk, top drivers, red flags | Readable by a person |
+| Talk | Judgement-free conversation | The user's own LLM key and a built-in system prompt |
+| Predict | 7-day crisis risk and its main drivers | Logistic regression, run in the browser |
+| Prevent | Daily steps and questions for a care team | Fixed rules by age, type and treatment |
+| Test results | Explains hemoglobin electrophoresis or HPLC | Fixed rules that say "unclear" when unsure |
 
-Red flags: temperature of 38.5 °C or more, chest pain, trouble breathing, or a stroke sign. Any one of these returns "seek urgent care now" and no score.
+## Rules
 
-## Data
+1. **Safety does not depend on an LLM.** `js/safety.js` checks check-ins and chat messages for emergencies first. An emergency replaces the risk score.
+2. **No stigma.** The system prompt tells the companion to believe pain and never to mock, blame or stereotype.
+3. **Private by design.** There is no server, account, tracking or saved data. Chat goes only to the provider the user picks.
+4. **Support, not verdicts.** The app never confirms a diagnosis or changes treatment.
 
-v0.1 uses **synthetic data only**. The effect directions and sizes in `simulate()` are hand-set assumptions, not estimates from patients. The metrics therefore show that the pipeline works, not that it predicts real crises.
+## Known limits
+
+- The model learned from **synthetic data**. Its effects are assumptions set by hand, so its scores say nothing about real accuracy.
+- The hemoglobin cut-offs are simplified and do not cover every variant.
+- Chat alerts match English phrases. They can miss emergencies or warn when there is none.
+- A system prompt guides an LLM but cannot guarantee what it says.
 
 ## Before any real use
 
-1. Clinician review of the inputs, red flags and wording.
+1. Review by hematology clinicians and people living with sickle cell.
 2. Ethically approved, de-identified patient data, split by patient and by time.
-3. Calibration checks overall and by age, sex and genotype.
-4. External validation, then a prospective study and regulatory review.
+3. Calibration checks by age, sex and type, then external validation.
+4. Red-team testing of the companion with each supported model.
+5. A prospective study and regulatory review.
+
+## Sources to review against
+
+- [NHLBI: Sickle cell disease](https://www.nhlbi.nih.gov/health/sickle-cell-disease)
+- [CDC: Sickle cell disease](https://www.cdc.gov/sickle-cell/)

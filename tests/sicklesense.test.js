@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import { SYSTEM_PROMPT, buildRequest, readReply, sendChat } from "../js/chat.js";
+import { readHemoglobin } from "../js/diagnose.js";
+import { predict } from "../js/predict.js";
+import { preventionPlan } from "../js/prevent.js";
+import { checkinFlags, messageAlert } from "../js/safety.js";
+
+const model = JSON.parse(readFileSync(new URL("../model/model.json", import.meta.url)));
+const typical = Object.fromEntries(Object.entries(model.features).map(([name, spec]) => [name, spec.default]));
+
+test("risk rises with pain and past crises, and bad input is rejected", () => {
+  const low = predict(typical, model).risk;
+  const high = predict({ ...typical, pain: 7, crises_12m: 6 }, model).risk;
+  assert.ok(low > 0 && low < high && high < 1);
+  for (const pain of [NaN, undefined, 11, "4"]) assert.throws(() => predict({ ...typical, pain }, model), RangeError);
+});
+
+test("check-in flags fever and symptoms, and needs a temperature", () => {
+  assert.deepEqual(checkinFlags({ temperature_c: 38.4 }), []);
+  assert.equal(checkinFlags({ temperature_c: 38.5, symptoms: ["chest_pain"] }).length, 2);
+  assert.throws(() => checkinFlags({ temperature_c: NaN }), RangeError);
+});
+
+test("chat messages raise the right alert", () => {
+  for (const text of ["my chest hurts", "I can’t breathe", "I have a fever", "temp is 39.2 C", "pain is 10/10"]) {
+    assert.equal(messageAlert(text), "urgent", text);
+  }
+  assert.equal(messageAlert("I want to die"), "crisis");
+  assert.equal(messageAlert("I feel alone at school today"), null);
+});
+
+test("hemoglobin patterns", () => {
+  const read = (values) => readHemoglobin({ age: 20, transfused: false, a: 0, s: 0, c: 0, f: 1, a2: 3, ...values }).title;
+  assert.match(read({ a: 97 }), /No sickle/);
+  assert.match(read({ a: 58, s: 38 }), /trait/);
+  assert.match(read({ s: 88, f: 9 }), /HbSS/);
+  assert.match(read({ s: 49, c: 47 }), /HbSC/);
+  assert.match(read({ a: 20, s: 70, f: 5, a2: 5 }), /beta-plus/);
+  assert.match(read({ a: 45, s: 50 }), /Unclear/);
+  assert.match(read({ s: 60 }), /Unclear/);
+  assert.match(read({ s: 88, f: 9, transfused: true }), /Cannot/);
+  assert.match(read({ s: 20, f: 78, age: 0.2 }), /newborn/);
+  assert.throws(() => read({ a: 90, s: 90 }), RangeError);
+});
+
+test("prevention plan fits the person", () => {
+  const child = preventionPlan({ age: 4, severe: true, hydroxyurea: false }).ask.join(" ");
+  assert.match(child, /penicillin/);
+  assert.match(child, /TCD/);
+  assert.doesNotMatch(preventionPlan({ age: 30, severe: true, hydroxyurea: true }).ask.join(" "), /penicillin|TCD/);
+});
+
+test("both providers get the system prompt and their own auth", () => {
+  const messages = [{ role: "user", content: "hi" }];
+  const claude = buildRequest({ provider: "anthropic", key: "k", model: "m", url: "u" }, messages);
+  assert.equal(claude.body.system, SYSTEM_PROMPT);
+  assert.equal(claude.headers["x-api-key"], "k");
+  const other = buildRequest({ provider: "openai", key: "k", model: "m", url: "u" }, messages);
+  assert.equal(other.body.messages[0].content, SYSTEM_PROMPT);
+  assert.equal(other.headers.authorization, "Bearer k");
+});
+
+test("replies and failures are handled", async () => {
+  assert.equal(readReply("anthropic", { content: [{ type: "thinking" }, { type: "text", text: "Hi" }] }), "Hi");
+  assert.throws(() => readReply("anthropic", { stop_reason: "refusal", content: [] }));
+  const settings = { provider: "anthropic", key: "k", model: "m", url: "https://example.com" };
+  await assert.rejects(sendChat(settings, [], async () => ({ ok: false, status: 401 })), /not accepted/);
+  await assert.rejects(sendChat({ ...settings, url: "http://example.com" }, []), /https/);
+});

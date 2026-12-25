@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Support, crisis prediction, prevention and test-result help for people with sickle cell.">
+  <title>SickleSense</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>SickleSense</h1>
+    <p>Talk, track and plan with sickle cell.</p>
+  </header>
+
+  <nav aria-label="Tools">
+    <button type="button" data-panel="chat" aria-current>Talk</button>
+    <button type="button" data-panel="predict">Predict</button>
+    <button type="button" data-panel="prevent">Prevent</button>
+    <button type="button" data-panel="diagnose">Test results</button>
+  </nav>
+
+  <main>
+    <section id="chat">
+      <h2>Say anything. No judgement here.</h2>
+      <details open>
+        <summary>Connect your AI</summary>
+        <form id="chat-settings" class="grid" onsubmit="return false">
+          <label>Provider <select name="provider"></select></label>
+          <label>API key <input name="key" type="password" autocomplete="off"></label>
+          <label>Model <input name="model" autocomplete="off"></label>
+          <label>API address <input name="url" type="url"></label>
+        </form>
+        <p class="note">Your key and chat stay in this tab and are gone when you close it. Messages go straight to the provider you choose, under its privacy terms and prices.</p>
+      </details>
+      <div id="chat-log" aria-live="polite"></div>
+      <form id="chat-form">
+        <label for="message">Your message</label>
+        <textarea id="message" name="message" rows="3" placeholder="How are you, really?"></textarea>
+        <button name="send">Send</button>
+        <button type="button" id="chat-clear" class="quiet">Clear chat</button>
+      </form>
+    </section>
+
+    <section id="predict" hidden>
+      <h2>7-day crisis check-in</h2>
+      <p>For people already diagnosed with sickle cell disease.</p>
+      <form id="predict-form">
+        <fieldset id="symptoms"><legend>Is any of this happening now?</legend></fieldset>
+        <div id="predict-fields" class="grid">
+          <label>Temperature (°C) <input type="number" name="temperature_c" min="30" max="45" step="0.1" required></label>
+        </div>
+        <button>Check my risk</button>
+      </form>
+      <div id="predict-result" class="result" aria-live="polite"></div>
+    </section>
+
+    <section id="prevent" hidden>
+      <h2>Your prevention plan</h2>
+      <form id="prevent-form">
+        <div class="grid">
+          <label>Age (years) <input type="number" name="age" min="0" max="120" required></label>
+          <label class="check">HbSS or HbS/beta-zero type <input type="checkbox" name="severe"></label>
+          <label class="check">Taking hydroxyurea <input type="checkbox" name="hydroxyurea"></label>
+        </div>
+        <button>Make my plan</button>
+      </form>
+      <div id="prevent-result" class="result" aria-live="polite"></div>
+    </section>
+
+    <section id="diagnose" hidden>
+      <h2>Understand a hemoglobin test</h2>
+      <p>Enter the percentages from an electrophoresis or HPLC report. Not tested yet? Ask a clinic for one of these. A quick solubility test cannot tell trait from disease.</p>
+      <form id="diagnose-form">
+        <div class="grid">
+          <label>Age (years) <input type="number" name="age" min="0" max="120" step="any" required></label>
+          <label>Hemoglobin A (%) <input type="number" name="a" min="0" max="100" step="any" required></label>
+          <label>Hemoglobin S (%) <input type="number" name="s" min="0" max="100" step="any" required></label>
+          <label>Hemoglobin C (%) <input type="number" name="c" min="0" max="100" step="any" value="0" required></label>
+          <label>Hemoglobin F (%) <input type="number" name="f" min="0" max="100" step="any" required></label>
+          <label>Hemoglobin A2 (%) <input type="number" name="a2" min="0" max="100" step="any" required></label>
+          <label class="check">Blood transfusion in the last 3 months <input type="checkbox" name="transfused"></label>
+        </div>
+        <button>Explain my results</button>
+      </form>
+      <div id="diagnose-result" class="result" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>Research draft, not medical advice or a medical device. In an emergency, call your local emergency number.</footer>
+</body>
+</html>

@@ -1,5 +1,77 @@
 {
   "data": "synthetic",
+  "features": {
+    "age": {
+      "label": "Age (years)",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 25
+    },
+    "severe_genotype": {
+      "label": "HbSS or HbS/beta-zero type",
+      "min": 0,
+      "max": 1,
+      "binary": true,
+      "default": 0
+    },
+    "crises_12m": {
+      "label": "Crises in the last 12 months",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 1
+    },
+    "hbf_pct": {
+      "label": "Fetal hemoglobin (%)",
+      "min": 0,
+      "max": 50,
+      "step": 0.1,
+      "default": 6
+    },
+    "hemoglobin": {
+      "label": "Hemoglobin (g/dL)",
+      "min": 3,
+      "max": 20,
+      "step": 0.1,
+      "default": 9
+    },
+    "wbc": {
+      "label": "White cell count (10^9/L)",
+      "min": 1,
+      "max": 60,
+      "step": 0.1,
+      "default": 10
+    },
+    "hydroxyurea": {
+      "label": "Taking hydroxyurea",
+      "min": 0,
+      "max": 1,
+      "binary": true,
+      "default": 0
+    },
+    "pain": {
+      "label": "Pain today (0-10)",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "default": 1
+    },
+    "sleep_hours": {
+      "label": "Sleep last night (hours)",
+      "min": 0,
+      "max": 24,
+      "step": 0.5,
+      "default": 7
+    },
+    "fluids_l": {
+      "label": "Fluids yesterday (litres)",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "default": 1.8
+    }
+  },
   "intercept": -2.9173511854251934,
   "coef": {
     "age": 0.06839587985687247,
