@@ -42,3 +42,15 @@ button:disabled { opacity: .5; }
 .alert { padding: 1rem; border-radius: 8px; background: var(--alert); }
 .error { color: var(--accent); }
 footer { margin-top: 1.25rem; }
+
+h3 { margin-top: 1.5rem; }
+canvas { max-width: 100%; height: auto; touch-action: none; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+#structure { cursor: grab; width: 100%; }
+#structure:active { cursor: grabbing; }
+.cell-view { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1rem 0; }
+.cell-view > div { flex: 1 1 15rem; }
+.facts li { font-variant-numeric: tabular-nums; }
+table { width: 100%; margin: .8rem 0; border-collapse: collapse; font-size: .9rem; }
+th, td { padding: .45rem .5rem; text-align: left; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+input[type=range] { padding: 0; accent-color: var(--accent); }

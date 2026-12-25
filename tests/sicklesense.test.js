@@ -70,3 +70,46 @@ test("replies and failures are handled", async () => {
   await assert.rejects(sendChat(settings, [], async () => ({ ok: false, status: 401 })), /not accepted/);
   await assert.rejects(sendChat({ ...settings, url: "http://example.com" }, []), /https/);
 });
+
+import { GENOTYPES, cellFrom, profile, sickling, solubility } from "../js/biophysics.js";
+import { outcomes } from "../js/inherit.js";
+
+const sicklesIn = (genotype, options) => profile(genotype, options).filter((p) => p.sickles).map((p) => p.id);
+
+test("only sickle genotypes sickle, and only where oxygen is low", () => {
+  for (const safe of ["AA", "AS", "AC"]) assert.deepEqual(sicklesIn(safe), [], safe);
+  assert.deepEqual(sicklesIn("SS"), ["spleen"]);
+  assert.ok(sicklesIn("SS", { hbf: 0 }).length > 1, "less fetal hemoglobin means more sickling");
+  assert.deepEqual(sicklesIn("SS", { hbf: 30 }), [], "fetal hemoglobin protects");
+});
+
+test("the physics moves the right way", () => {
+  assert.ok(solubility(1) > solubility(0), "oxygen raises solubility");
+  const dry = sickling(cellFrom("SS", { mchc: 40 }), { transit: 1, oxygen: 0.2 });
+  const wet = sickling(cellFrom("SS", { mchc: 28 }), { transit: 1, oxygen: 0.2 });
+  assert.ok(dry.polymerFraction > wet.polymerFraction, "a more concentrated cell makes more fibre");
+  assert.ok(dry.delaySeconds < wet.delaySeconds, "and makes it faster");
+  assert.equal(sickling(cellFrom("SS"), { transit: 1, oxygen: 1 }).polymerFraction, 0, "oxygen prevents fibres");
+  assert.throws(() => sickling(cellFrom("SS"), { transit: 1, oxygen: 2 }), RangeError);
+  assert.throws(() => cellFrom("SS", { hbf: 80 }), RangeError);
+  assert.throws(() => cellFrom("XX"), RangeError);
+});
+
+test("every genotype's hemoglobin adds up to 100%", () => {
+  for (const [id, { mix }] of Object.entries(GENOTYPES)) {
+    const total = Object.values(mix).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(total - 100) < 0.01, `${id} adds to ${total}`);
+    assert.ok(Math.abs(Object.values(cellFrom(id, { hbf: 12 }).mix).reduce((a, b) => a + b, 0) - 100) < 0.01);
+  }
+});
+
+test("inheritance follows the 1-in-4 rule", () => {
+  const twoCarriers = outcomes("AS", "AS");
+  assert.equal(twoCarriers.find((c) => c.genotype === "SS").chance, 25);
+  assert.equal(twoCarriers.find((c) => c.genotype === "AS").chance, 50);
+  assert.equal(twoCarriers.reduce((sum, c) => sum + c.chance, 0), 100);
+  assert.deepEqual(outcomes("AA", "AA").map((c) => c.disease), [false]);
+  assert.equal(outcomes("SS", "AS").filter((c) => c.disease)[0].chance, 50);
+  assert.equal(outcomes("AS", "AC").find((c) => c.genotype === "SC").chance, 25);
+  assert.throws(() => outcomes("AS", "ZZ"), RangeError);
+});

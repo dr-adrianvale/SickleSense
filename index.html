@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Support, crisis prediction, prevention and test-result help for people with sickle cell.">
+  <meta name="description" content="Support, crisis prediction, prevention, test-result help and the biophysics of sickle cell disease.">
   <title>SickleSense</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -20,6 +20,7 @@
     <button type="button" data-panel="predict">Predict</button>
     <button type="button" data-panel="prevent">Prevent</button>
     <button type="button" data-panel="diagnose">Test results</button>
+    <button type="button" data-panel="lab">Lab</button>
   </nav>
 
   <main>
@@ -86,6 +87,39 @@
         <button>Explain my results</button>
       </form>
       <div id="diagnose-result" class="result" aria-live="polite"></div>
+    </section>
+
+    <section id="lab" hidden>
+      <h2>Inside the cell</h2>
+      <p>Sickle cell disease comes from one changed building block in hemoglobin. These three tools show that change, what it does to a red cell, and how it passes down a family.</p>
+
+      <h3>1. The molecule</h3>
+      <p>This is the measured structure of sickle hemoglobin. Drag to turn it. The gold marker is the valine at position 6 of a beta chain, sitting in a pocket on the molecule next door. That single contact is what links molecules into a fibre.</p>
+      <canvas id="structure" width="640" height="420" aria-label="Rotatable backbone of the sickle hemoglobin molecule"></canvas>
+      <div id="structure-facts" class="facts"></div>
+
+      <h3>2. Why a cell sickles</h3>
+      <p>A red cell only sickles if fibres form faster than it can cross the blood vessel. Change the conditions and watch.</p>
+      <form id="lab-form" class="grid">
+        <label>Genotype <select name="genotype"></select></label>
+        <label>Where in the body <select name="vessel"></select></label>
+        <label>Fetal hemoglobin (%) <input type="range" name="hbf" min="0" max="40" step="1"></label>
+        <label>Hemoglobin concentration in the cell (g/dL) <input type="range" name="mchc" min="26" max="42" step="0.5"></label>
+      </form>
+      <div class="cell-view">
+        <canvas id="cell" width="320" height="240" aria-label="Shape of the red cell under these conditions"></canvas>
+        <div id="lab-result" aria-live="polite"></div>
+      </div>
+      <div id="lab-table"></div>
+
+      <h3>3. What a child could inherit</h3>
+      <p>Each parent passes on one of their two beta-globin genes, so every pregnancy is a fresh 1-in-4 draw.</p>
+      <form id="inherit-form" class="grid">
+        <label>Parent 1 <select name="mother"></select></label>
+        <label>Parent 2 <select name="father"></select></label>
+      </form>
+      <div id="inherit-result" aria-live="polite"></div>
+      <p class="note">Simplified teaching models. The structure is real measured data; the sickling numbers are illustrative physics, not a measurement of anyone's blood. Only testing can tell you what someone carries.</p>
     </section>
   </main>
 

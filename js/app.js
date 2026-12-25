@@ -159,3 +159,121 @@ onSubmit("diagnose-form", "diagnose-result", (form) => {
   const { title, detail } = readHemoglobin({ ...values, transfused: checked(form, "transfused") });
   return [el("h3", { textContent: title }), el("p", { textContent: detail })];
 });
+
+// Lab: structure, sickling physics and inheritance
+import { GENOTYPES, VESSELS, cellFrom, profile, sickling } from "./biophysics.js";
+import { ALLELES, outcomes } from "./inherit.js";
+import { drawCell, drawStructure } from "./structure.js";
+
+const structure = await (await fetch("data/hbs-structure.json")).json();
+const canvas = $("structure");
+const view = { yaw: 0.6, pitch: 0.2, turning: false };
+
+function paintStructure() {
+  drawStructure(canvas, structure, view);
+}
+paintStructure();
+
+canvas.addEventListener("pointerdown", (event) => {
+  view.turning = true;
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener("pointerup", () => { view.turning = false; });
+canvas.addEventListener("pointermove", (event) => {
+  if (!view.turning) return;
+  view.yaw += event.movementX / 120;
+  view.pitch = Math.max(-1.4, Math.min(1.4, view.pitch + event.movementY / 120));
+  paintStructure();
+});
+let spin = requestAnimationFrame(function turn() {
+  if (!view.turning) {
+    view.yaw += 0.003;
+    paintStructure();
+  }
+  spin = requestAnimationFrame(turn);
+});
+document.addEventListener("visibilitychange", () => {
+  cancelAnimationFrame(spin);
+  if (!document.hidden) spin = requestAnimationFrame(function turn() { view.yaw += 0.003; paintStructure(); spin = requestAnimationFrame(turn); });
+});
+
+show("structure-facts",
+  el("p", { textContent: structure.contact.label }),
+  list(structure.contact.acceptor.map((site) =>
+    `${site.distance} ångström to ${site.name.toLowerCase()} ${site.res} of the next molecule`)),
+  el("p", { className: "note", textContent: structure.source }));
+
+// Sickling simulator
+const labForm = $("lab-form");
+for (const [id, { label }] of Object.entries(GENOTYPES)) labForm.elements.genotype.append(new Option(label, id));
+for (const [id, { label }] of Object.entries(VESSELS)) labForm.elements.vessel.append(new Option(label, id));
+labForm.elements.genotype.value = "SS";
+labForm.elements.vessel.value = "spleen";
+
+const seconds = (value) =>
+  value > 60 ? `${Math.round(value / 60)} minutes` :
+  value >= 1 ? `${value.toFixed(1)} seconds` :
+  value >= 0.001 ? `${Math.round(value * 1000)} milliseconds` : "less than a millisecond";
+
+function runLab() {
+  const genotype = labForm.elements.genotype.value;
+  const base = GENOTYPES[genotype];
+  if (labForm.dataset.genotype !== genotype) {
+    labForm.dataset.genotype = genotype;
+    labForm.elements.hbf.value = base.mix.F ?? 0;
+    labForm.elements.mchc.value = base.mchc;
+  }
+  const options = { hbf: numberFrom(labForm, "hbf"), mchc: numberFrom(labForm, "mchc") };
+  const vessel = VESSELS[labForm.elements.vessel.value];
+  const result = sickling(cellFrom(genotype, options), vessel);
+  drawCell($("cell"), result.polymerFraction);
+
+  const verdict = result.polymerFraction === 0
+    ? "No fibres form. The cell stays round."
+    : result.sickles
+      ? `Fibres form in ${seconds(result.delaySeconds)}, before the cell escapes in ${seconds(result.transit)}. It sickles.`
+      : `Fibres would take ${seconds(result.delaySeconds)}, but the cell escapes in ${seconds(result.transit)} and reaches oxygen in time.`;
+  show("lab-result",
+    el("p", { className: "big", textContent: result.sickles ? "Sickles" : "Stays round" }),
+    el("p", { textContent: verdict }),
+    list([
+      `Hemoglobin able to join a fibre: ${Math.round(result.supersaturation * 100) / 100}× the solubility limit`,
+      `Share of the hemoglobin turned to fibre: ${Math.round(result.polymerFraction * 100)}%`,
+      `Fetal hemoglobin: ${options.hbf}% — it cannot join a fibre, so it protects`,
+    ]));
+
+  const rows = profile(genotype, options).map(({ vessel: where, sickles, polymerFraction }) =>
+    el("tr", {},
+      el("td", { textContent: where.label }),
+      el("td", { textContent: `${Math.round(where.oxygen * 100)}%` }),
+      el("td", { textContent: `${Math.round(polymerFraction * 100)}%` }),
+      el("td", { className: sickles ? "error" : "", textContent: sickles ? "Sickles" : "Round" })));
+  show("lab-table", el("table", {},
+    el("thead", {}, el("tr", {}, ...["Where", "Oxygen", "Fibre", "Result"].map((head) => el("th", { textContent: head })))),
+    el("tbody", {}, ...rows)));
+}
+labForm.addEventListener("input", runLab);
+runLab();
+
+// Inheritance
+const inheritForm = $("inherit-form");
+for (const field of ["mother", "father"]) {
+  for (const [id, { label }] of Object.entries(GENOTYPES)) inheritForm.elements[field].append(new Option(label, id));
+  inheritForm.elements[field].value = "AS";
+}
+
+function runInherit() {
+  const children = outcomes(inheritForm.elements.mother.value, inheritForm.elements.father.value);
+  const carried = new Set([inheritForm.elements.mother.value, inheritForm.elements.father.value]
+    .flatMap((genotype) => GENOTYPES[genotype].alleles));
+  show("inherit-result",
+    el("table", {},
+      el("thead", {}, el("tr", {}, ...["Chance per pregnancy", "The child would have"].map((head) => el("th", { textContent: head })))),
+      el("tbody", {}, ...children.map(({ chance, label, disease }) =>
+        el("tr", {},
+          el("td", { textContent: `${chance}%` }),
+          el("td", { className: disease ? "error" : "", textContent: label }))))),
+    el("p", { className: "note", textContent: `Genes in play: ${[...carried].map((allele) => ALLELES[allele]).join(", ")}.` }));
+}
+inheritForm.addEventListener("input", runInherit);
+runInherit();
