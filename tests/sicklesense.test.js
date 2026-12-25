@@ -113,3 +113,44 @@ test("inheritance follows the 1-in-4 rule", () => {
   assert.equal(outcomes("AS", "AC").find((c) => c.genotype === "SC").chance, 25);
   assert.throws(() => outcomes("AS", "ZZ"), RangeError);
 });
+
+import { analyseSmear, classify, measure } from "../js/morphology.js";
+import { readLabs } from "../js/labs.js";
+import { syntheticSmear } from "../js/smear.js";
+
+test("the shape detector finds every sickled cell in synthetic smears", () => {
+  let [found, truth, counted, wrong] = [0, 0, 0, 0];
+  for (let seed = 1; seed <= 12; seed += 1) {
+    const smear = syntheticSmear({ seed: seed * 17, cells: 30, sickledShare: 0.35, noise: 0.8 });
+    const result = analyseSmear(smear);
+    counted += result.counted;
+    found += Math.min(result.sickledCount, smear.truth.sickled);
+    wrong += Math.max(0, result.sickledCount - smear.truth.sickled);
+    truth += smear.truth.sickled;
+  }
+  assert.ok(counted > 300, `only found ${counted} cells`);
+  assert.equal(wrong, 0, "flagged round cells as sickled");
+  assert.equal(found, truth, "missed sickled cells");
+});
+
+test("shape measurement and its limits", () => {
+  const disc = analyseSmear(syntheticSmear({ cells: 6, sickledShare: 0, seed: 3 })).cells;
+  assert.ok(disc.length > 0 && disc.every((cell) => !cell.sickled && cell.elongation < 1.3));
+  assert.ok(classify({ elongation: 3, fill: 0.9 }).sickled, "a long thin cell is flagged");
+  assert.ok(classify({ elongation: 1.1, fill: 0.5 }).sickled, "so is a curved one");
+  assert.equal(measure([0, 1, 2], 3).area, 3);
+  assert.throws(() => analyseSmear({ data: new Uint8ClampedArray(4), width: 0, height: 0 }), RangeError);
+});
+
+test("blood results raise the right flags", () => {
+  const levels = (results) => readLabs(results).flags.map((f) => f.level);
+  assert.deepEqual(levels({ hb: 4 }), ["urgent"]);
+  assert.deepEqual(levels({ hb: 9 }), ["watch"]);
+  assert.deepEqual(levels({ hb: 14, mcv: 90 }), []);
+  assert.ok(levels({ hb: 8, reticulocytes: 0.4 }).includes("urgent"), "marrow shutdown is urgent");
+  assert.ok(readLabs({ hbs: 85, hbf: 2 }).flags.some((f) => f.detail.includes("hydroxyurea")));
+  assert.ok(readLabs({ hbs: 85, hbf: 20 }).flags.some((f) => f.level === "good"));
+  assert.ok(readLabs({ hbs: 35 }).flags[0].detail.includes("trait"));
+  assert.ok(readLabs({ hb: 12 }).missing.includes("Fetal hemoglobin"));
+  for (const bad of [{ hb: 99 }, { wbc: "6" }, { hbf: -1 }]) assert.throws(() => readLabs(bad), RangeError);
+});

@@ -277,3 +277,80 @@ function runInherit() {
 }
 inheritForm.addEventListener("input", runInherit);
 runInherit();
+
+// Blood results
+import { RANGES, readLabs } from "./labs.js";
+import { ELONGATION_LIMIT, FILL_LIMIT, analyseSmear } from "./morphology.js";
+import { syntheticSmear } from "./smear.js";
+
+for (const [name, range] of Object.entries(RANGES)) {
+  $("labs-fields").append(el("label", {}, `${range.label} (${range.unit})`,
+    el("input", { type: "number", name, step: "any", min: range.min, max: range.max, placeholder: "leave blank if unknown" })));
+}
+
+const LEVELS = { urgent: "Get medical advice today", watch: "Worth asking about", note: "Context", good: "In your favour" };
+
+onSubmit("labs-form", "labs-result", (form) => {
+  const given = Object.fromEntries(Object.keys(RANGES)
+    .filter((name) => form.elements[name].value !== "")
+    .map((name) => [name, numberFrom(form, name)]));
+  if (!Object.keys(given).length) throw new RangeError("Enter at least one result.");
+  const { flags, missing } = readLabs(given);
+  if (!flags.length) {
+    return [el("p", { textContent: "Nothing in these results stands out. That is not the same as everything being fine, so keep your regular checks." })];
+  }
+  return [
+    ...flags.map(({ level, title, detail }) => el("div", { className: level === "urgent" ? "alert" : "" },
+      el("h4", { textContent: `${title} — ${LEVELS[level]}` }),
+      el("p", { textContent: detail }))),
+    el("p", { className: "note", textContent: missing.length ? `Not given: ${missing.join(", ")}.` : "" }),
+  ];
+});
+
+// Smear detector
+const smearCanvas = $("smear");
+
+function reportSmear(image) {
+  const context = smearCanvas.getContext("2d");
+  const result = analyseSmear(image);
+  context.lineWidth = 2;
+  for (const cell of result.cells) {
+    const [x0, y0, x1, y1] = cell.bounds;
+    context.strokeStyle = cell.sickled ? "#b6294a" : "rgba(90,150,190,.85)";
+    context.strokeRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4);
+  }
+  show("smear-result",
+    el("p", { className: "big", textContent: `${Math.round(result.sickledShare * 100)}%` }),
+    el("p", { textContent: `${result.sickledCount} of ${result.counted} cells are shaped like sickled cells.` +
+      (result.touchingEdge ? ` ${result.touchingEdge} more touch the edge and were left out.` : "") }),
+    list([
+      `${result.cells.filter((cell) => cell.elongation >= ELONGATION_LIMIT).length} much longer than wide`,
+      `${result.cells.filter((cell) => cell.fill <= FILL_LIMIT).length} curved, like a crescent`,
+    ]),
+    el("p", { className: "note", textContent: "Shape only. Other conditions also make cells elongated, and a photo cannot replace a laboratory report. Red outlines are flags for a human to check." }));
+}
+
+$("smear-example").addEventListener("click", () => {
+  const { data, width, height, truth } = syntheticSmear({ width: smearCanvas.width, height: smearCanvas.height, cells: 34, seed: Date.now() % 9973 });
+  smearCanvas.getContext("2d").putImageData(new ImageData(data, width, height), 0, 0);
+  reportSmear({ data, width, height });
+  $("smear-result").append(el("p", { className: "note", textContent: `Drawn by the app, with ${truth.sickled} sickled cells of ${truth.sickled + truth.round} placed. Simple shapes, not a microscope image.` }));
+});
+
+$("smear-form").elements.image.addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const picture = await createImageBitmap(file);
+    const scale = Math.min(1, smearCanvas.width / picture.width, smearCanvas.height / picture.height);
+    const [width, height] = [Math.round(picture.width * scale), Math.round(picture.height * scale)];
+    const context = smearCanvas.getContext("2d");
+    smearCanvas.height = height;
+    context.clearRect(0, 0, smearCanvas.width, height);
+    context.drawImage(picture, 0, 0, width, height);
+    picture.close();
+    reportSmear(context.getImageData(0, 0, width, height));
+  } catch {
+    showError("smear-result", new Error("That image could not be read. Try a JPEG or PNG."));
+  }
+});

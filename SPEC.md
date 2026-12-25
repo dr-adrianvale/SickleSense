@@ -1,4 +1,4 @@
-# SickleSense spec (v0.3 draft)
+# SickleSense spec (v0.4 draft)
 
 **Problem.** Living with sickle cell means unpredictable pain, confusing test results and, too often, stigma.
 
@@ -10,6 +10,7 @@
 | Predict | 7-day crisis risk and its main drivers | Logistic regression, run in the browser |
 | Prevent | Daily steps and questions for a care team | Fixed rules by age, type and treatment |
 | Test results | Explains hemoglobin electrophoresis or HPLC | Fixed rules that say "unclear" when unsure |
+| Smear vision | Finds and outlines sickled cells in an image | Otsu threshold, flood fill, second-moment shape metrics |
 | Lab | The molecule, the sickling mechanism and inheritance | Measured PDB coordinates and published polymerization physics |
 
 ## Rules
@@ -36,10 +37,23 @@ The exponent and solubility are published; the weights, the oxygen curve and the
 illustrative choices, stated in the code. A calibration against measured delay times would be the
 first real improvement.
 
+## Shape detection
+
+Cells are separated by Otsu's threshold and four-connected flood fill. Each blob is measured by its
+second moments, giving the two axes of a best-fit ellipse, and is flagged when it is at least 1.9
+times longer than wide, or fills no more than 74% of that ellipse. Cells touching the border are
+counted but not judged, because their shape is cut off.
+
+No training data is used, so there is nothing to overfit and nothing to license; the trade is that
+the detector cannot tell a sickled cell from any other elongated one. On 12 noisy synthetic smears
+(360+ cells) it reaches 100% precision and recall, which tests the implementation and says nothing
+about real slides.
+
 ## Known limits
 
 - The model learned from **synthetic data**. Its effects are assumptions set by hand, so its scores say nothing about real accuracy.
 - The Lab's sickling numbers are illustrative physics, not measurements, and the genotype hemoglobin percentages are typical values.
+- Shape detection is geometry, not diagnosis: overlapping cells, other elongating conditions and poor focus all defeat it.
 - The structure viewer shows an alpha-carbon backbone of one crystal form, not a fibre.
 - The hemoglobin cut-offs are simplified and do not cover every variant.
 - Chat alerts match English phrases. They can miss emergencies or warn when there is none.
@@ -50,6 +64,7 @@ first real improvement.
 1. Review by hematology clinicians and people living with sickle cell.
 2. Ethically approved, de-identified patient data, split by patient and by time.
 3. Calibration checks by age, sex and type, then external validation.
+   Expert-labelled smear images for the shape detector, with inter-rater agreement reported.
 4. Red-team testing of the companion with each supported model.
 5. A prospective study and regulatory review.
 

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="SickleSense: open tools for sickle cell disease">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a0b13"/>
+      <stop offset="1" stop-color="#6d1127"/>
+    </linearGradient>
+    <mask id="crescent">
+      <rect width="1200" height="400" fill="black"/>
+      <circle cx="0" cy="0" r="54" fill="white"/>
+      <circle cx="34" cy="-6" r="46" fill="black"/>
+    </mask>
+    <g id="cell"><circle cx="0" cy="0" r="30" fill="#e8738c" opacity=".55"/><circle cx="0" cy="0" r="13" fill="#6d1127" opacity=".35"/></g>
+  </defs>
+
+  <rect width="1200" height="400" fill="url(#sky)"/>
+  <g opacity=".5">
+    <use href="#cell" x="980" y="92"/><use href="#cell" x="1092" y="188"/><use href="#cell" x="962" y="286"/>
+    <use href="#cell" x="1108" y="66"/><use href="#cell" x="872" y="196"/><use href="#cell" x="1052" y="330"/>
+  </g>
+  <g transform="translate(940 170) rotate(-24)" mask="url(#crescent)"><rect x="-80" y="-80" width="200" height="200" fill="#f08aa0"/></g>
+  <g transform="translate(1080 272) rotate(38) scale(.8)" mask="url(#crescent)"><rect x="-80" y="-80" width="200" height="200" fill="#f08aa0"/></g>
+
+  <text x="90" y="166" font-family="Georgia, 'Times New Roman', serif" font-size="78" fill="#ffffff">SickleSense</text>
+  <text x="92" y="218" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="27" fill="#f3c3cd">Open tools for living with sickle cell disease</text>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="19" fill="#2a0b13">
+    <rect x="90" y="252" width="134" height="40" rx="20" fill="#f3c3cd"/><text x="117" y="278">Companion</text>
+    <rect x="236" y="252" width="110" height="40" rx="20" fill="#f3c3cd"/><text x="262" y="278">Predict</text>
+    <rect x="358" y="252" width="176" height="40" rx="20" fill="#f3c3cd"/><text x="384" y="278">Smear vision</text>
+    <rect x="546" y="252" width="152" height="40" rx="20" fill="#f3c3cd"/><text x="572" y="278">Biophysics</text>
+  </g>
+  <text x="92" y="340" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" fill="#d79fae">Research prototype · not medical advice · MIT licensed</text>
+</svg>

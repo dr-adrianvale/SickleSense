@@ -87,6 +87,11 @@
         <button>Explain my results</button>
       </form>
       <div id="diagnose-result" class="result" aria-live="polite"></div>
+
+      <h3>Other blood results</h3>
+      <p>A full blood count says a lot about how sickle cell is behaving. Fill in whichever numbers you have.</p>
+      <form id="labs-form"><div class="grid" id="labs-fields"></div><button>Read my results</button></form>
+      <div id="labs-result" class="result" aria-live="polite"></div>
     </section>
 
     <section id="lab" hidden>
@@ -98,7 +103,16 @@
       <canvas id="structure" width="640" height="420" aria-label="Rotatable backbone of the sickle hemoglobin molecule"></canvas>
       <div id="structure-facts" class="facts"></div>
 
-      <h3>2. Why a cell sickles</h3>
+      <h3>2. Spot sickled cells in a smear</h3>
+      <p>Sickled cells give themselves away by shape: long, thin and curved, where a healthy cell is a round disc. This measures every cell it finds and flags the ones shaped wrongly. It runs on your device; no image leaves this page.</p>
+      <form id="smear-form">
+        <label>Blood smear image <input type="file" name="image" accept="image/*"></label>
+        <button type="button" id="smear-example">Try an example smear</button>
+      </form>
+      <canvas id="smear" width="640" height="420" aria-label="Blood smear with sickled cells outlined"></canvas>
+      <div id="smear-result" aria-live="polite"></div>
+
+      <h3>3. Why a cell sickles</h3>
       <p>A red cell only sickles if fibres form faster than it can cross the blood vessel. Change the conditions and watch.</p>
       <form id="lab-form" class="grid">
         <label>Genotype <select name="genotype"></select></label>
@@ -112,7 +126,7 @@
       </div>
       <div id="lab-table"></div>
 
-      <h3>3. What a child could inherit</h3>
+      <h3>4. What a child could inherit</h3>
       <p>Each parent passes on one of their two beta-globin genes, so every pregnancy is a fresh 1-in-4 draw.</p>
       <form id="inherit-form" class="grid">
         <label>Parent 1 <select name="mother"></select></label>
