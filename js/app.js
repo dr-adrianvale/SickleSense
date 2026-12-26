@@ -13,6 +13,18 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+/** Load a data file, and explain plainly if it cannot be reached. */
+async function load(path) {
+  try {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    document.getElementById("setup-warning").hidden = false;
+    throw error;
+  }
+}
+
 const list = (items) => el("ul", {}, ...items.map((item) => el("li", { textContent: item })));
 const show = (target, ...nodes) => $(target).replaceChildren(...nodes);
 const showError = (target, error) => show(target, el("p", { className: "error", textContent: error.message }));
@@ -114,8 +126,7 @@ $("chat-clear").addEventListener("click", () => {
 });
 
 // Crisis check-in
-const response = await fetch("model/model.json");
-const model = await response.json();
+const model = await load("model/model.json");
 for (const [name, spec] of Object.entries(model.features)) {
   const input = spec.binary
     ? el("input", { type: "checkbox", name })
@@ -165,7 +176,7 @@ import { GENOTYPES, VESSELS, cellFrom, profile, sickling } from "./biophysics.js
 import { ALLELES, outcomes } from "./inherit.js";
 import { drawCell, drawStructure } from "./structure.js";
 
-const structure = await (await fetch("data/hbs-structure.json")).json();
+const structure = await load("data/hbs-structure.json");
 const canvas = $("structure");
 const view = { yaw: 0.6, pitch: 0.2, turning: false };
 
@@ -185,16 +196,19 @@ canvas.addEventListener("pointermove", (event) => {
   view.pitch = Math.max(-1.4, Math.min(1.4, view.pitch + event.movementY / 120));
   paintStructure();
 });
-let spin = requestAnimationFrame(function turn() {
+// Turn the molecule slowly, except while someone is dragging it or the tab is hidden.
+let spin = 0;
+function keepTurning() {
   if (!view.turning) {
     view.yaw += 0.003;
     paintStructure();
   }
-  spin = requestAnimationFrame(turn);
-});
+  spin = requestAnimationFrame(keepTurning);
+}
+keepTurning();
 document.addEventListener("visibilitychange", () => {
   cancelAnimationFrame(spin);
-  if (!document.hidden) spin = requestAnimationFrame(function turn() { view.yaw += 0.003; paintStructure(); spin = requestAnimationFrame(turn); });
+  if (!document.hidden) keepTurning();
 });
 
 show("structure-facts",
@@ -354,3 +368,5 @@ $("smear-form").elements.image.addEventListener("change", async (event) => {
     showError("smear-result", new Error("That image could not be read. Try a JPEG or PNG."));
   }
 });
+
+document.body.dataset.ready = "true";

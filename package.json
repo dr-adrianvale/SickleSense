@@ -1,7 +1,15 @@
 {
   "name": "sicklesense",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test", "start": "python3 -m http.server 8000" }
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "python3 -m http.server 8000"
+  },
+  "description": "Open, private, browser-based tools for sickle cell disease.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
 }

@@ -31,11 +31,19 @@ your images never leave the page.
 
 ```bash
 npm start   # serves the app at http://localhost:8000
-npm test    # 14 tests, Node 22, no dependencies
+npm test    # 14 tests, Node 20 or newer, no dependencies
 ```
 
-Nothing to install or build. It is plain HTML, CSS and ES modules. The only Python is for retraining
-the crisis model:
+Nothing to install or build. It is plain HTML, CSS and ES modules, with no runtime dependencies.
+
+Open it through a server, not by double-clicking `index.html`: browsers block ES modules on `file://`
+addresses. The page says so if you try.
+
+Tested in Chromium. It uses only widely supported APIs and should run in any current browser
+(Chrome and Edge 123+, Safari 17.5+, Firefox 120+ for the dark theme; older versions fall back to the
+light theme). Reports from other browsers are welcome.
+
+The only Python is for retraining the crisis model:
 
 ```bash
 pip install -r model/requirements.txt

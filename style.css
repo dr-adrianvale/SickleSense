@@ -1,13 +1,26 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#faf7f5, #171314);
-  --card: light-dark(#ffffff, #221c1e);
-  --text: light-dark(#2a1f22, #f3ebec);
-  --muted: light-dark(#6d5c61, #b9a8ac);
-  --line: light-dark(#e2d8d6, #43373a);
-  --accent: light-dark(#a3203f, #f08aa0);
-  --on-accent: light-dark(#ffffff, #2a0b13);
-  --alert: light-dark(#fdeaea, #4a1720);
+  /* Plain light values first, so a browser without light-dark() still renders a readable page. */
+  --bg: #faf7f5;
+  --card: #ffffff;
+  --text: #2a1f22;
+  --muted: #6d5c61;
+  --line: #e2d8d6;
+  --accent: #a3203f;
+  --on-accent: #ffffff;
+  --alert: #fdeaea;
+}
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: light-dark(#faf7f5, #171314);
+    --card: light-dark(#ffffff, #221c1e);
+    --text: light-dark(#2a1f22, #f3ebec);
+    --muted: light-dark(#6d5c61, #b9a8ac);
+    --line: light-dark(#e2d8d6, #43373a);
+    --accent: light-dark(#a3203f, #f08aa0);
+    --on-accent: light-dark(#ffffff, #2a0b13);
+    --alert: light-dark(#fdeaea, #4a1720);
+  }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -54,3 +67,6 @@ table { width: 100%; margin: .8rem 0; border-collapse: collapse; font-size: .9re
 th, td { padding: .45rem .5rem; text-align: left; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 600; }
 input[type=range] { padding: 0; accent-color: var(--accent); }
+
+#setup-warning { margin-bottom: 1.5rem; }
+#setup-warning pre { overflow-x: auto; }
